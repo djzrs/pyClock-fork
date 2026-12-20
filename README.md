@@ -14,10 +14,10 @@
 
 ## 烧录地址
 
-请使用 GitHub Release 中的完整合并固件 `pyClock-firmware.bin`，烧录地址填写 `0x1000`。使用 esptool 烧录的示例：
+请使用 GitHub Release 中的完整合并固件 `pyClock-firmware.bin`，烧录地址填写 `0x0`。使用 esptool 烧录的示例：
 
 ```sh
-esptool --chip esp32c3 --port COMx write-flash 0x1000 pyClock-firmware.bin
+esptool --chip esp32c3 --port COMx write-flash 0x0 pyClock-firmware.bin
 ```
 
 将 `COMx` 替换为开发板对应的串口号。

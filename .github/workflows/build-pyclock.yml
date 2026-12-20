@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MICROPYTHON_REPOSITORY: 01studio-lab/micropython
+  MICROPYTHON_REPOSITORY: micropython/micropython
   MICROPYTHON_REF: master
-  ESP_IDF_VERSION: v5.5.5
+  ESP_IDF_VERSION: v5.5.6
 
 jobs:
   build:
@@ -27,7 +27,7 @@ jobs:
       - name: Check out build configuration
         uses: actions/checkout@v4
 
-      - name: Check out latest 01Studio MicroPython
+      - name: Check out official MicroPython
         uses: actions/checkout@v4
         with:
           repository: ${{ env.MICROPYTHON_REPOSITORY }}
@@ -50,11 +50,11 @@ jobs:
 
       - name: Update required ESP-IDF components
         working-directory: build/micropython
-        run: make -C ports/esp32 BOARD=PYCLOCK submodules
+        run: make -C ports/esp32 BOARD=PYCLOCK USER_C_MODULES="$GITHUB_WORKSPACE/micropython/cmodules" submodules
 
       - name: Build pyClock firmware
         working-directory: build/micropython
-        run: make -C ports/esp32 BOARD=PYCLOCK
+        run: make -C ports/esp32 BOARD=PYCLOCK USER_C_MODULES="$GITHUB_WORKSPACE/micropython/cmodules"
 
       - name: Package firmware
         id: metadata
@@ -101,7 +101,7 @@ jobs:
           name: pyClock firmware ${{ github.run_number }}
           generate_release_notes: true
           body: |
-            ESP32-C3 pyClock firmware built from the latest 01Studio MicroPython main branch.
+            ESP32-C3 pyClock firmware built from the latest official MicroPython master branch.
 
             MicroPython: `${{ steps.metadata.outputs.micropython_version }}`
             Source commit: `${{ steps.metadata.outputs.source_commit }}`

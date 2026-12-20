@@ -1,10 +1,7 @@
-# pyClock MicroPython build overlay
+# pyClock MicroPython firmware build
 
-这个目录只保存 pyClock 编译所需的板级配置和准备脚本。GitHub Actions 会在构建时拉取 `01studio-lab/micropython` 的最新 `master`，然后执行 `prepare-pyclock.py`：
+This repository keeps only the pyClock ESP32-C3 board configuration and the display sources needed to build its firmware. The `资料/` folder is local reference material and is excluded from Git.
 
-- 加入 `PYCLOCK` 板级配置；
-- 只保留 PYCLOCK 需要的 ESP32 板级文件；
-- 只保留 ST7789 LCD、SPI 总线、字体和图片解码驱动；
-- 编译 ESP32-C3 固件并把合并固件发布到 GitHub Releases。
+GitHub Actions checks out the current `master` branch from the official `micropython/micropython` repository, applies the pyClock build overlay, removes unrelated ESP32 board definitions from the temporary checkout, and builds the 4 MB ESP32-C3 firmware. The board overlay adds the 240×240 ST7789 display driver and picture decoding support required by pyClock.
 
-PYCLOCK 的硬件配置来自 01Studio 原始 PYCLOCK 固件工程：ESP32-C3、4MB Flash、ST7789 240×240 LCD。
+A successful workflow publishes the merged firmware, application image, build information, and SHA-256 checksums to GitHub Releases. A UF2 image is included when produced by the build.

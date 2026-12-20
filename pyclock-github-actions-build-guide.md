@@ -135,8 +135,4 @@ micropython/prepare-pyclock.py 在 Actions 中处理临时下载的官方源码�
 
 官方 MicroPython master 会被临时下载，随后加入 PYCLOCK 板卡配置和 01Studio 驱动，删除无关板卡，最后由 GitHub Actions 编译并发布完整固件、应用固件、构建信息和校验文件。本地资料没有上传，根目录只保留 pyClock 编译需要的内容。
 
-## 10. 参考文章
 
-- 基于 GitHub Actions 自动化工作流云端编译 MicroPython 固件：https://mp.weixin.qq.com/s/5WjZ2FKNRNmrCjG386JJ_w
-- GitHub Actions 工作流编译 LVGL-MicroPython 固件：https://mp.weixin.qq.com/s/PbZda4QwtAXkWwe6QndsrQ
-- GitHub Actions 云端编译 MicroPython 1.27 固件：https://mp.weixin.qq.com/s/KQR1AiKTTOqMdzBpcfXGDw

@@ -1,0 +1,13 @@
+# pyClock 固件
+
+这个仓库用于通过 GitHub Actions 编译 01Studio pyClock 的最新 MicroPython 固件。
+
+- 目标芯片：ESP32-C3，4MB Flash
+- 屏幕驱动：ST7789，240×240
+- 编译配置：[`micropython/boards/PYCLOCK`](micropython/boards/PYCLOCK)
+- 构建脚本：[`micropython/prepare-pyclock.py`](micropython/prepare-pyclock.py)
+- Actions：[`build-pyclock.yml`](.github/workflows/build-pyclock.yml)
+
+向 `main` 推送提交，或在 Actions 页面手动运行工作流后，构建产物会自动发布到 **Releases**。每个 Release 包含合并固件 `pyClock-firmware.bin`、应用固件 `pyClock-micropython.bin`、可用时的 UF2 文件和 SHA-256 校验文件。
+
+`资料/` 是本地参考资料，已加入 `.gitignore`，不会上传到 GitHub。

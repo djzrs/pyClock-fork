@@ -1,0 +1,109 @@
+name: Build and release pyClock firmware
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pyclock-firmware
+  cancel-in-progress: true
+
+env:
+  MICROPYTHON_REPOSITORY: 01studio-lab/micropython
+  MICROPYTHON_REF: master
+  ESP_IDF_VERSION: v5.5.5
+
+jobs:
+  build:
+    name: Build ESP32-C3 PYCLOCK firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out build configuration
+        uses: actions/checkout@v4
+
+      - name: Check out latest 01Studio MicroPython
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MICROPYTHON_REPOSITORY }}
+          ref: ${{ env.MICROPYTHON_REF }}
+          path: build/micropython
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install ESP-IDF
+        uses: espressif/install-esp-idf-action@v1
+        with:
+          version: ${{ env.ESP_IDF_VERSION }}
+
+      - name: Keep only pyClock build sources
+        run: python micropython/prepare-pyclock.py build/micropython
+
+      - name: Build MicroPython cross compiler
+        working-directory: build/micropython
+        run: make -C mpy-cross -j2
+
+      - name: Update required ESP-IDF components
+        working-directory: build/micropython
+        run: make -C ports/esp32 BOARD=PYCLOCK submodules
+
+      - name: Build pyClock firmware
+        working-directory: build/micropython
+        run: make -C ports/esp32 BOARD=PYCLOCK
+
+      - name: Package firmware
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="build/micropython"
+          build_dir="$source_dir/ports/esp32/build-PYCLOCK"
+          mkdir -p dist
+          cp "$build_dir/firmware.bin" dist/pyClock-firmware.bin
+          cp "$build_dir/micropython.bin" dist/pyClock-micropython.bin
+          if [ -f "$build_dir/micropython.uf2" ]; then
+            cp "$build_dir/micropython.uf2" dist/pyClock-firmware.uf2
+          fi
+          source_commit="$(git -C "$source_dir" rev-parse HEAD)"
+          source_date="$(git -C "$source_dir" show -s --format=%cI HEAD)"
+          micropython_version="$(awk '/MICROPY_VERSION_MAJOR/{major=$3} /MICROPY_VERSION_MINOR/{minor=$3} /MICROPY_VERSION_MICRO/{micro=$3} /MICROPY_VERSION_PRERELEASE/{pre=$3} END {printf "%s.%s.%s%s", major, minor, micro, (pre == 1 ? "-preview" : "")}' "$source_dir/py/mpconfig.h")"
+          build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          {
+            echo "pyClock firmware"
+            echo "MicroPython: $micropython_version"
+            echo "Source repository: $MICROPYTHON_REPOSITORY"
+            echo "Source ref: $MICROPYTHON_REF"
+            echo "Source commit: $source_commit"
+            echo "Source commit date: $source_date"
+            echo "ESP-IDF: $ESP_IDF_VERSION"
+            echo "Build date: $build_date"
+          } | tee dist/build-info.txt
+          sha256sum dist/* > dist/SHA256SUMS
+          echo "micropython_version=$micropython_version" >> "$GITHUB_OUTPUT"
+          echo "source_commit=$source_commit" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyClock-firmware-${{ github.run_number }}
+          path: dist
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pyclock-${{ github.run_number }}
+          name: pyClock firmware ${{ github.run_number }}
+          generate_release_notes: true
+          body: |
+            ESP32-C3 pyClock firmware built from the latest 01Studio MicroPython main branch.
+
+            MicroPython: `${{ steps.metadata.outputs.micropython_version }}`
+            Source commit: `${{ steps.metadata.outputs.source_commit }}`
+            ESP-IDF: `${{ env.ESP_IDF_VERSION }}`
+          files: dist/*

@@ -1,0 +1,9 @@
+# Local reference materials are intentionally kept outside GitHub.
+资料/
+
+# Temporary source checkouts and local build outputs.
+.tmp-*/
+build/
+dist/
+
+__pycache__/

@@ -11,3 +11,13 @@
 向 `main` 推送提交，或在 Actions 页面手动运行工作流后，构建产物会自动发布到 **Releases**。每个 Release 包含合并固件 `pyClock-firmware.bin`、应用固件 `pyClock-micropython.bin`、可用时的 UF2 文件和 SHA-256 校验文件。
 
 `资料/` 是本地参考资料，已加入 `.gitignore`，不会上传到 GitHub。
+
+## 烧录地址
+
+请使用 GitHub Release 中的完整合并固件 `pyClock-firmware.bin`，烧录地址填写 `0x1000`。使用 esptool 烧录的示例：
+
+```sh
+esptool --chip esp32c3 --port COMx write-flash 0x1000 pyClock-firmware.bin
+```
+
+将 `COMx` 替换为开发板对应的串口号。
